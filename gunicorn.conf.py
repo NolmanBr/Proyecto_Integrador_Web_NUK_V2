@@ -19,6 +19,9 @@ timeout = 30
 accesslog = "-"
 errorlog = "-"
 
+# Desactiva el socket de control de Gunicorn (evita crear archivos en /home/app y reduce superficie).
+control_socket_disable = True
+
 
 def on_starting(server):
     # T-29 / H-08: si alguien deja FLASK_DEBUG activo en el entorno de producción, gunicorn no arranca.
