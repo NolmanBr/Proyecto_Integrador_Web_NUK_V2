@@ -1,4 +1,4 @@
-# Proyecto integrador Aplicaciones Seguras 2026
+#  Proyecto integrador Aplicaciones Seguras 2026
 
 Applicacion UTP con FastAPI, SQLite en memoria y datos ficticios. Ejecuta la API solo en tu equipo.
 
