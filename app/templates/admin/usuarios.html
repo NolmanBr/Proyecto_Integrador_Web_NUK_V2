@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% from "_paginacion.html" import paginacion %}
+{% block titulo %}Usuarios · Administración{% endblock %}
+{% block contenido %}
+  <h1>Usuarios</h1>
+  <table>
+    <thead>
+      <tr><th>#</th><th>Nombre</th><th>Correo</th><th>Apto.</th><th>Rol</th><th>Activo</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for usuario in pagina.items %}
+        <tr>
+          <td>{{ usuario.id }}</td>
+          <td>{{ usuario.nombre }}</td>
+          <td>{{ usuario.correo }}</td>
+          <td>{{ usuario.apartamento }}</td>
+          <td>{{ usuario.rol }}</td>
+          <td>{{ 'Sí' if usuario.activo else 'No' }}</td>
+          <td>
+            {% if usuario.activo and usuario.id != current_user.id %}
+              {# T-09: desactivar solo por POST con token CSRF. #}
+              <form method="post" action="{{ url_for('admin.desactivar_usuario', usuario_id=usuario.id) }}">
+                {{ form_accion.hidden_tag() }}
+                {{ form_accion.enviar() }}
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {{ paginacion(pagina, 'admin.usuarios', {}) }}
+
+  <h2>Crear usuario</h2>
+  <form method="post" action="{{ url_for('admin.usuarios') }}" novalidate>
+    {{ form.hidden_tag() }}
+    {% for campo in [form.correo, form.nombre, form.apartamento, form.telefono, form.rol, form.contrasena, form.confirmacion] %}
+      <p>
+        {{ campo.label }}<br>
+        {{ campo() }}
+        {% for error in campo.errors %}<br><span class="error">{{ error }}</span>{% endfor %}
+      </p>
+    {% endfor %}
+    {{ form.enviar() }}
+  </form>
+{% endblock %}

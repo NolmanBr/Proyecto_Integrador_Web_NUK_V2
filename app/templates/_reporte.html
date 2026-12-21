@@ -1,0 +1,63 @@
+{# Datos del reporte y sus comentarios. Todo se muestra como texto escapado (T-08 / H-05);
+   los saltos de línea se respetan con CSS white-space: pre-line, sin convertirlos en HTML. #}
+{% macro datos_reporte(reporte, comentarios, historial, estados, categorias, mostrar_residente=false) %}
+  <h1>Reporte #{{ reporte.id }}: {{ reporte.titulo }}</h1>
+  <ul>
+    <li>Estado: <strong>{{ estados[reporte.estado] }}</strong></li>
+    <li>Categoría: {{ categorias[reporte.categoria] }}</li>
+    {% if mostrar_residente %}
+      <li>Residente: {{ reporte.usuario.nombre }} (apto. {{ reporte.usuario.apartamento }})</li>
+    {% endif %}
+    <li>Creado (UTC): {{ reporte.creado_en.strftime('%Y-%m-%d %H:%M') }}</li>
+  </ul>
+  <h2>Descripción</h2>
+  <p class="texto-libre">{{ reporte.descripcion }}</p>
+  {% if reporte.estado == 'cerrado' %}
+    <h2>Solución</h2>
+    <p class="texto-libre">{{ reporte.solucion }}</p>
+  {% endif %}
+
+  {# T-13: historial de cambios de estado, solo lectura (quién, de qué a qué y cuándo). #}
+  <h2>Historial de estado</h2>
+  {% if historial %}
+    <table>
+      <thead>
+        <tr><th>Fecha (UTC)</th><th>Cambio</th><th>Realizado por</th></tr>
+      </thead>
+      <tbody>
+        {% for cambio in historial %}
+          <tr>
+            <td>{{ cambio.creado_en.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td>{{ estados[cambio.estado_anterior] }} → {{ estados[cambio.estado_nuevo] }}</td>
+            <td>{{ cambio.usuario.nombre }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>Sin cambios de estado todavía.</p>
+  {% endif %}
+
+  <h2>Comentarios</h2>
+  {% for comentario in comentarios %}
+    <article>
+      <p><strong>{{ comentario.usuario.nombre }}</strong> ({{ comentario.usuario.rol }}) ·
+        {{ comentario.creado_en.strftime('%Y-%m-%d %H:%M') }} UTC</p>
+      <p class="texto-libre">{{ comentario.texto }}</p>
+    </article>
+  {% else %}
+    <p>Sin comentarios.</p>
+  {% endfor %}
+{% endmacro %}
+
+{% macro formulario_comentario(form, accion) %}
+  <form method="post" action="{{ accion }}" novalidate>
+    {{ form.hidden_tag() }}
+    <p>
+      {{ form.texto.label }}<br>
+      {{ form.texto(rows=4, cols=60) }}
+      {% for error in form.texto.errors %}<br><span class="error">{{ error }}</span>{% endfor %}
+    </p>
+    {{ form.enviar() }}
+  </form>
+{% endmacro %}

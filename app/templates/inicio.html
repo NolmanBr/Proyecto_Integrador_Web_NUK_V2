@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titulo %}Inicio · PH Reportes{% endblock %}
+{% block contenido %}
+  <h1>Hola, {{ current_user.nombre }} ({{ current_user.rol }})</h1>
+  {# Los enlaces solo orientan; el permiso real se verifica en el servidor (H-02). #}
+  {% if current_user.rol == 'admin' %}
+    <ul>
+      <li><a href="{{ url_for('admin.reportes') }}">Bandeja de reportes</a></li>
+      <li><a href="{{ url_for('admin.usuarios') }}">Usuarios</a></li>
+    </ul>
+  {% else %}
+    <ul>
+      <li><a href="{{ url_for('reportes.lista') }}">Mis reportes</a></li>
+      <li><a href="{{ url_for('reportes.nuevo') }}">Crear reporte</a></li>
+    </ul>
+  {% endif %}
+{% endblock %}
