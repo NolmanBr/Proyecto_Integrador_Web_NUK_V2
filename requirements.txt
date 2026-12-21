@@ -1,0 +1,13 @@
+# Dependencias directas con versión fija (T-11 / H-09).
+# Cada paquete se verificó en pypi.org (nombre exacto, mantenedor, repositorio y actividad)
+# el 2026-12-17 antes de instalarlo (la tabla irá en docs/03-controles.md).
+Flask==3.1.3
+Flask-SQLAlchemy==3.1.1
+Flask-Login==0.6.3
+Flask-WTF==1.3.0
+Flask-Limiter==4.1.1
+argon2-cffi==25.1.0
+python-dotenv==1.2.4
+psycopg[binary]==3.3.10
+gunicorn==27.0.1
+pytest==9.2.0
