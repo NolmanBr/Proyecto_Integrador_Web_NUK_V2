@@ -44,7 +44,7 @@ NUK Expedientes es una aplicación web para gestionar expedientes académicos fi
 
 ## 3. Diagrama de flujo de datos (DFD)
 
-![DFD de NUK Expedientes](img/dfd.svg)
+![DFD de NUK Expedientes](Images/dfd.svg)
 
 ### Fronteras de confianza
 

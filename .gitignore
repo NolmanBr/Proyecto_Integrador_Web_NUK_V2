@@ -1,0 +1,25 @@
+# Entorno y secretos (nunca subir al repositorio)
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Pruebas y cobertura
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Bases de datos locales y artefactos
+*.db
+*.sqlite
+*.sqlite3
+imagen.tar
+sbom.spdx.json

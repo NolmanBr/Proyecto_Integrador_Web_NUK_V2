@@ -1,40 +1,36 @@
-name: Pipeline seguro 
- 
-on: 
-  push: 
-    branches: [main] 
-  pull_request: 
- 
-permissions: 
-  contents: read 
- 
-jobs: 
+name: Pipeline seguro
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
   sast:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        # 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
 
       - name: Set up Python
-        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
-        # 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
-          python-version: '3.12' # Match your project's Python version
+          python-version: "3.12"
 
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install pytest pytest-cov requests
-          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          pip install -r requirements.txt pytest-cov
 
       - name: Run tests with coverage
         run: |
-          python -m pytest --cov=. --cov-report=xml:coverage.xml
+          python -m pytest --cov=app --cov-report=xml:coverage.xml
 
-      - uses: SonarSource/sonarqube-scan-action@fd88b7d7ccbaefd23d8f36f73b59db7a3d246602
-        # 'SonarSource/sonarqube-scan-action@v6' (SHA:fd88b7d7ccbaefd23d8f36f73b59db7a3d246602)
+      - uses: SonarSource/sonarqube-scan-action@fd88b7d7ccbaefd23d8f36f73b59db7a3d246602 # v6
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: https://sonarcloud.io
@@ -42,76 +38,82 @@ jobs:
           args: >
             -Dsonar.qualitygate.wait=true
             -Dsonar.python.coverage.reportPaths=coverage.xml
-  secretos: 
-    runs-on: ubuntu-latest 
-    steps: 
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        # 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
-        with: 
-          fetch-depth: 0          # todo el historial 
-      - uses: gitleaks/gitleaks-action@v2 
-        # 'gitleaks/gitleaks-action@v2' (SHA:ff98106e4c7b2bc287b24eaf42907196329070c7)
-        env: 
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} 
-  dependencias: 
-    runs-on: ubuntu-latest 
-    steps: 
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        # 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
-        # 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
-        with: 
-          python-version: "3.12" 
-      - run: pip install pip-audit 
+
+  secretos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0          # todo el historial
+      - uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  dependencias:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - run: pip install pip-audit
       - run: pip-audit -r requirements.txt
-  imagen: 
-    needs: [sast, secretos, dependencias] 
-    runs-on: ubuntu-latest 
-    steps: 
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        # 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
-      - run: docker build -t app:${{ github.sha }} . 
-      - name: Escanear con Trivy 
-        run: | 
+
+  imagen:
+    needs: [sast, secretos, dependencias]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: docker build -t app:${{ github.sha }} .
+      - name: Smoke test de la imagen
+        run: |
+          SECRET_TEST="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
+          docker run --rm -e SECRET_KEY="$SECRET_TEST" -e DATABASE_URL="sqlite:///:memory:" \
+            app:${{ github.sha }} python -c "import run; assert run.app.config['SESSION_COOKIE_HTTPONLY'] and run.app.config['SESSION_COOKIE_SECURE'] and run.app.config['SESSION_COOKIE_SAMESITE'] == 'Lax'"
+          docker run -d --name smoke-app -e SECRET_KEY="$SECRET_TEST" -e DATABASE_URL="sqlite:///:memory:" \
+            -e SESSION_COOKIE_SECURE=false -p 127.0.0.1:8000:8000 app:${{ github.sha }}
+          trap 'docker rm -f smoke-app || true' EXIT
+          for i in $(seq 1 15); do
+            if curl -fsS http://127.0.0.1:8000/login > /dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8000/login | grep -q "Iniciar sesión"
+      - name: Escanear con Trivy
+        run: |
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
             aquasec/trivy:0.57.1 image --exit-code 1 \
-            --severity CRITICAL,HIGH --ignore-unfixed app:${{ github.sha }} 
-      - run: docker save app:${{ github.sha }} -o imagen.tar 
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        # 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
-        with: 
-          name: imagen 
-          path: imagen.tar 
+            --severity CRITICAL,HIGH --ignore-unfixed app:${{ github.sha }}
+      - run: docker save app:${{ github.sha }} -o imagen.tar
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: imagen
+          path: imagen.tar
           retention-days: 1
-  publicar: 
-    needs: imagen 
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' 
-    runs-on: ubuntu-latest 
-    environment: production 
-    permissions: 
-      contents: read 
-      packages: write 
-    steps: 
-      - uses: actions/download-artifact@v4
-        # 'actions/download-artifact@v4' (SHA:d3f86a106a0bac45b974a628896c90dbdf5c8093)
-        with: 
-          name: imagen 
-      - name: Nombre de la imagen (en minúsculas) 
-        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_SHA}" >> "$GITHUB_ENV" 
-      - run: docker load -i imagen.tar 
-      - run: docker tag app:${{ github.sha }} "$IMAGE" 
-      - uses: docker/login-action@v3
-        # 'docker/login-action@v3' (SHA:c94ce9fb468520275223c153574b00df6fe4bcc9)
-        with: 
-          registry: ghcr.io 
-          username: ${{ github.actor }} 
-          password: ${{ secrets.GITHUB_TOKEN }} 
+
+  publicar:
+    needs: imagen
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: imagen
+      - name: Nombre de la imagen (en minúsculas)
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_SHA}" >> "$GITHUB_ENV"
+      - run: docker load -i imagen.tar
+      - run: docker tag app:${{ github.sha }} "$IMAGE"
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
       - run: docker push "$IMAGE"
-      - uses: anchore/sbom-action@v0
-        # 'anchore/sbom-action@v0' (SHA:e22c389904149dbc22b58101806040fa8d37a610)
-        with: 
-          image: ${{ env.IMAGE }} 
-          format: spdx-json 
+      - uses: anchore/sbom-action@e22c389904149dbc22b58101806040fa8d37a610 # v0
+        with:
+          image: ${{ env.IMAGE }}
+          format: spdx-json
           artifact-name: sbom.spdx.json
-# Comentarios termporales de Nolman
-# Comentario 1
