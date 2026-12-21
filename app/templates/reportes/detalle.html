@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% from "_reporte.html" import datos_reporte, formulario_comentario %}
+{% block titulo %}Reporte #{{ reporte.id }} · PH Reportes{% endblock %}
+{% block contenido %}
+  {{ datos_reporte(reporte, comentarios, historial, estados, categorias) }}
+  {# T-06: el residente solo puede comentar; no hay campos de estado ni de solución. #}
+  {{ formulario_comentario(form, url_for('reportes.comentar', reporte_id=reporte.id)) }}
+  <p><a href="{{ url_for('reportes.lista') }}">Volver a mis reportes</a></p>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_reporte.html" import datos_reporte, formulario_comentario %}
+{% block titulo %}Reporte #{{ reporte.id }} · Administración{% endblock %}
+{% block contenido %}
+  {{ datos_reporte(reporte, comentarios, historial, estados, categorias, mostrar_residente=true) }}
+
+  {% if reporte.estado != 'cerrado' %}
+    <h2>Cambiar estado</h2>
+    <form method="post" action="{{ url_for('admin.cambiar_estado', reporte_id=reporte.id) }}" novalidate>
+      {{ form_estado.hidden_tag() }}
+      <p>
+        {{ form_estado.estado.label }}<br>
+        {{ form_estado.estado() }}
+        {% for error in form_estado.estado.errors %}<br><span class="error">{{ error }}</span>{% endfor %}
+      </p>
+      <p>
+        {{ form_estado.solucion.label }}<br>
+        {{ form_estado.solucion(rows=4, cols=60) }}
+        {% for error in form_estado.solucion.errors %}<br><span class="error">{{ error }}</span>{% endfor %}
+      </p>
+      {{ form_estado.enviar() }}
+    </form>
+  {% endif %}
+
+  {{ formulario_comentario(form_comentario, url_for('admin.comentar', reporte_id=reporte.id)) }}
+  <p><a href="{{ url_for('admin.reportes') }}">Volver a la bandeja</a></p>
+{% endblock %}

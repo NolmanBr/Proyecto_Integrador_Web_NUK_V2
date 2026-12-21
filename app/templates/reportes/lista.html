@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "_paginacion.html" import paginacion, filtros_form %}
+{% block titulo %}Mis reportes · PH Reportes{% endblock %}
+{% block contenido %}
+  <h1>Mis reportes</h1>
+  <p><a href="{{ url_for('reportes.nuevo') }}">Crear reporte</a></p>
+
+  {{ filtros_form('reportes.lista', filtros, estados, categorias) }}
+
+  {% if pagina.items %}
+    <table>
+      <thead>
+        <tr><th>#</th><th>Título</th><th>Categoría</th><th>Estado</th><th>Creado (UTC)</th></tr>
+      </thead>
+      <tbody>
+        {% for reporte in pagina.items %}
+          <tr>
+            <td>{{ reporte.id }}</td>
+            <td><a href="{{ url_for('reportes.detalle', reporte_id=reporte.id) }}">{{ reporte.titulo }}</a></td>
+            <td>{{ categorias[reporte.categoria] }}</td>
+            <td>{{ estados[reporte.estado] }}</td>
+            <td>{{ reporte.creado_en.strftime('%Y-%m-%d %H:%M') }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>No hay reportes.</p>
+  {% endif %}
+
+  {{ paginacion(pagina, 'reportes.lista', filtros) }}
+{% endblock %}

@@ -1,0 +1,12 @@
+/* T-08 / H-05: estilos en archivo propio (no en atributos style) para que funcionen con una
+   Content-Security-Policy "default-src 'self'" sin 'unsafe-inline'. */
+
+/* Texto libre del usuario (descripción, solución, comentarios): los saltos de línea se
+   muestran con CSS, nunca convirtiéndolos en HTML; el contenido sigue escapado por Jinja2. */
+.texto-libre {
+  white-space: pre-line;
+}
+
+.en-linea {
+  display: inline;
+}

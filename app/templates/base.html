@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}PH Reportes{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='estilos.css') }}">
+</head>
+<body>
+  <header>
+    <strong><a href="{{ url_for('auth.inicio') }}">PH Reportes</a></strong>
+    {% if current_user.is_authenticated %}
+      {% if current_user.rol == 'admin' %}
+        <a href="{{ url_for('admin.reportes') }}">Bandeja</a>
+        <a href="{{ url_for('admin.usuarios') }}">Usuarios</a>
+      {% else %}
+        <a href="{{ url_for('reportes.lista') }}">Mis reportes</a>
+      {% endif %}
+      {# T-03 / T-09: cerrar sesión solo por POST con token CSRF. #}
+      <form method="post" action="{{ url_for('auth.logout') }}" class="en-linea">
+        {{ logout_form.hidden_tag() }}
+        {{ logout_form.enviar() }}
+      </form>
+    {% endif %}
+  </header>
+
+  {# T-08 / H-05: autoescape de Jinja2 activo; prohibido el filtro safe en estas plantillas. #}
+  {% with mensajes = get_flashed_messages(with_categories=true) %}
+    {% for categoria, mensaje in mensajes %}
+      <p class="{{ categoria }}" role="alert">{{ mensaje }}</p>
+    {% endfor %}
+  {% endwith %}
+
+  <main>
+    {% block contenido %}{% endblock %}
+  </main>
+</body>
+</html>

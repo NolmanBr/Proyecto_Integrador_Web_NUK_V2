@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titulo %}Iniciar sesión · PH Reportes{% endblock %}
+{% block contenido %}
+  <h1>Iniciar sesión</h1>
+  <form method="post" action="{{ url_for('auth.login') }}" novalidate>
+    {{ form.hidden_tag() }}  {# token CSRF de Flask-WTF #}
+    <p>
+      {{ form.correo.label }}<br>
+      {{ form.correo(autocomplete="username", maxlength=254) }}
+    </p>
+    <p>
+      {{ form.contrasena.label }}<br>
+      {{ form.contrasena(autocomplete="current-password", maxlength=128) }}
+    </p>
+    <p>{{ form.enviar() }}</p>
+  </form>
+{% endblock %}
