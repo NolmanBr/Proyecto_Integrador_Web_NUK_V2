@@ -1,6 +1,6 @@
 # Proyecto integrador Aplicaciones Seguras 2026
 
-Laboratorio UTP con FastAPI, SQLite en memoria y datos ficticios. Ejecuta la API solo en tu equipo.
+Applicacion UTP con FastAPI, SQLite en memoria y datos ficticios. Ejecuta la API solo en tu equipo.
 
 Con Python 3.11 o posterior, instala las dependencias en un entorno virtual y ejecuta:
 
