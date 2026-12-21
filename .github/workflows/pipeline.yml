@@ -73,11 +73,25 @@ jobs:
           docker run -d --name smoke-app -e SECRET_KEY="$SECRET_TEST" -e DATABASE_URL="sqlite:///:memory:" \
             -e SESSION_COOKIE_SECURE=false -p 127.0.0.1:8000:8000 app:${{ github.sha }}
           trap 'docker rm -f smoke-app || true' EXIT
+          READY=0
           for i in $(seq 1 15); do
-            if curl -fsS http://127.0.0.1:8000/login > /dev/null; then break; fi
+            if [ "$(docker inspect -f '{{.State.Running}}' smoke-app)" != "true" ]; then
+              echo "El contenedor smoke-app se detuvo inesperadamente:"
+              docker logs smoke-app
+              exit 1
+            fi
+            if BODY="$(curl -fsS --max-time 3 http://127.0.0.1:8000/login)"; then
+              READY=1
+              break
+            fi
             sleep 1
           done
-          curl -fsS http://127.0.0.1:8000/login | grep -q "Iniciar sesión"
+          if [ "$READY" -ne 1 ]; then
+            echo "El contenedor no respondió a tiempo:"
+            docker logs smoke-app
+            exit 1
+          fi
+          grep -q "Iniciar sesión" <<< "$BODY"
       - name: Escanear con Trivy
         run: |
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
