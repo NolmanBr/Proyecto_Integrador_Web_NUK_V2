@@ -13,7 +13,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY gunicorn.conf.py run.py ./
 COPY app/ ./app/
 
-RUN useradd --system --uid 10001 --no-create-home app
+RUN useradd -M -u 10001 -s /usr/sbin/nologin app
 USER app
 
 EXPOSE 8000

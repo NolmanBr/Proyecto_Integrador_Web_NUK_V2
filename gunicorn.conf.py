@@ -23,7 +23,7 @@ errorlog = "-"
 control_socket_disable = True
 
 
-def on_starting(server):
+def on_starting(_server):
     # T-29 / H-08: si alguien deja FLASK_DEBUG activo en el entorno de producción, gunicorn no arranca.
     if os.environ.get("FLASK_DEBUG", "").strip().lower() in {"1", "true", "si", "sí", "yes", "on"}:
         raise RuntimeError("FLASK_DEBUG está activo: gunicorn no arranca en modo depuración.")
