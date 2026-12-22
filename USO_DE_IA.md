@@ -16,10 +16,9 @@ y cómo se aplicaron las reglas.
 
 | Integrante | Herramientas de IA usadas | Para qué |
 |---|---|---|
-| _(nombre)_ | | |
-| _(nombre)_ | | |
-| _(nombre)_ | | |
-| _(nombre)_ | | |
+| saya0179 | Claude (Anthropic), en conversación de chat | Entender el enunciado y el reparto de tareas; preparar el entorno local (Python, entorno virtual, Docker); integrar el historial de commits del repositorio anterior en este; escribir y probar el endpoint `/health` y el soporte de proxy (`ProxyFix`) para Render (PR #19); guía de GitHub, SonarQube Cloud y Render. Verificó a mano: ejecutó las 138 pruebas en su equipo, revisó el diff en GitHub Desktop y siguió los checks del pipeline en el PR. |
+| NolmanBr | _(completar: herramientas y para qué)_ | _(completar)_ |
+| KathiaB18 | _(completar: herramientas y para qué)_ | _(completar)_ |
 
 ---
 
@@ -88,7 +87,8 @@ revisión de los PR, código que no se entendía, decisiones que se tomaron dist
 
 | Integrante | Qué propuso el agente | Qué se corrigió y por qué | Evidencia (commit, PR o archivo) |
 |---|---|---|---|
-| | | | |
+| saya0179 | La primera versión de la prueba de `/health` esperaba que un `POST /health` respondiera 405 | La aplicación niega por defecto toda ruta no pública y redirige a `/login` (302). La prueba se corrigió para comprobar ese comportamiento real, que es el que documenta T-01 | PR #19, `tests/test_health.py` |
+| saya0179 | Una primera aplicación de ejemplo («NUK Expedientes») en otro repositorio, sin relación con el modelo de amenazas del equipo | Se descartó y se cerró su PR sin fusionar; se trabajó solo sobre este repositorio, para que código, documentos y defensa sean coherentes | PR #9 del repositorio anterior (cerrado sin merge) |
 | | | | |
 
 ---
