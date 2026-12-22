@@ -23,3 +23,8 @@ htmlcov/
 *.sqlite3
 imagen.tar
 sbom.spdx.json
+
+# Datos locales y material del curso
+instance/
+docs/enunciado.pdf
+docs/Guia Practica*.pdf

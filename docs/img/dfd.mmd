@@ -1,0 +1,49 @@
+flowchart LR
+    subgraph INTERNET["Internet - zona no confiable"]
+        RES(["Residente"])
+        ADM(["Administrador"])
+        MAIL(["Servicio de correo"])
+    end
+
+    subgraph DEVCI["TB3 - Desarrollo y CI"]
+        DEV(["Desarrollador"])
+        GH["Repositorio GitHub"]
+        GHA["GitHub Actions"]
+        GHCR["GHCR - registro de imagenes"]
+    end
+
+    subgraph RENDER["Produccion en Render - TB1: HTTPS"]
+        subgraph APP["App Flask - contenedor"]
+            subgraph ZRES["Zona autenticada"]
+                P1(("P1 Autenticacion"))
+                P2(("P2 Gestion de reportes"))
+            end
+            subgraph ZADM["TB4 - Zona solo administrador"]
+                P3(("P3 Administracion"))
+            end
+            P4(("P4 /health"))
+        end
+        subgraph DATOS["TB2 - Capa de datos"]
+            D1[("D1 PostgreSQL")]
+            D2[("D2 Logs de seguridad")]
+        end
+    end
+
+    RES -- "F1: credenciales" --> P1
+    ADM -- "F2: credenciales admin" --> P1
+    P1 -- "F3: cookie de sesion" --> RES
+    RES -- "F4: crear, ver y comentar sus reportes" --> P2
+    ADM -- "F5: cambiar estado, comentar, gestionar usuarios" --> P3
+    P1 -- "F6: buscar usuario y hash" --> D1
+    P2 -- "F7: reportes y comentarios" --> D1
+    P3 -- "F8: usuarios y estados" --> D1
+    APP -- "F9: eventos de seguridad" --> D2
+    DEV -- "F10: push y pull request" --> GH
+    GH -- "F11: dispara workflow" --> GHA
+    GHA -- "F12: publica imagen" --> GHCR
+    GHA -- "F13: POST al Deploy Hook con imgURL del SHA aprobado" --> RENDER
+    GHCR -- "F14: Render descarga la imagen publica del SHA" --> APP
+    GHA -- "F15: monitoreo cada 6 h: /health y cabeceras" --> P4
+    GHCR -- "F16: imagen :produccion para reescaneo Trivy" --> GHA
+    GHA -- "F17: notificacion de workflow fallido" --> MAIL
+    MAIL -- "F18: correo de alerta" --> DEV
