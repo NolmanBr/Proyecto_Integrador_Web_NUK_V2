@@ -1,5 +1,6 @@
 # Proyecto Integrador Aplicaciones Seguras 2026 — PH Reportes
 
+
 Aplicación web en **Flask** con **SQLAlchemy**, **Argon2id**, **CSRF**, **Flask-Limiter**, control de acceso por rol y por objeto (IDOR), registro estructurado de eventos de seguridad y despliegue con **Gunicorn** en **Docker**.
 
 ## Variables de entorno
