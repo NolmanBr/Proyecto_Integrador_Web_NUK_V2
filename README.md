@@ -11,6 +11,7 @@ Copia `.env.example` a `.env` para desarrollo local (nunca subas `.env` al repos
 | `SECRET_KEY` | Sí | Clave secreta aleatoria (`python -c "import secrets; print(secrets.token_hex(32))"`) |
 | `DATABASE_URL` | Sí | URI de SQLAlchemy (p. ej. `sqlite:///ph_reportes.db` en local o `postgresql://...` en producción) |
 | `SESSION_COOKIE_SECURE` | No (default `true`) | Dejar en `true` en producción (HTTPS). Usar `false` solo en local sobre `http://127.0.0.1` |
+| `BEHIND_PROXY` | No (default `false`) | Poner `true` solo en Render (hay un proxy de confianza delante): así el límite de intentos usa la IP real de cada cliente. En local déjalo en `false` |
 | `FLASK_DEBUG` | No (default `false`) | Solo para desarrollo local. Gunicorn y producción se niegan a arrancar si está activo |
 | `PORT` | No (default `8000`) | Puerto donde escucha Gunicorn |
 
@@ -33,6 +34,10 @@ flask --app run run
 ```
 
 La aplicación estará disponible en `http://127.0.0.1:5000/login`.
+
+## Estado del servicio
+
+`GET /health` responde `{"estado": "ok"}` (200) si la base de datos responde y `{"estado": "error"}` (503) si no. No requiere sesión y no devuelve datos internos.
 
 ## Pruebas
 

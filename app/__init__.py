@@ -1,12 +1,13 @@
 """Fábrica de la aplicación PH Reportes."""
-from flask import Flask, request
+from flask import Flask, jsonify, request
 from flask_login import current_user
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from .config import cargar_configuracion
 from .extensions import csrf, db, limiter, login_manager
 
-# Únicos endpoints accesibles sin sesión (añadir "health" cuando exista /health).
-ENDPOINTS_PUBLICOS = frozenset({"auth.login", "static"})
+# Únicos endpoints accesibles sin sesión. "health" no devuelve datos, solo si el servicio vive.
+ENDPOINTS_PUBLICOS = frozenset({"auth.login", "static", "health"})
 
 
 def create_app(overrides: dict | None = None) -> Flask:
@@ -24,6 +25,10 @@ def create_app(overrides: dict | None = None) -> Flask:
     if app.config["DEBUG"] and app.config["SESSION_COOKIE_SECURE"]:
         raise RuntimeError("DEBUG activo fuera del entorno local: la app no arranca.")
 
+    if app.config["BEHIND_PROXY"]:
+        # T-01 / T-28: IP real del cliente (x_for=1) y esquema https (x_proto=1) desde el proxy de Render.
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)
+
     db.init_app(app)
     login_manager.init_app(app)
     csrf.init_app(app)  # T-09 / H-04: CSRF global
@@ -34,6 +39,7 @@ def create_app(overrides: dict | None = None) -> Flask:
     from .auth import bp as auth_bp
     from .cli import registrar_cli
     from .errores import registrar_errores
+    from .logging_seguridad import registrar
     from .reportes import bp as reportes_bp
 
     app.register_blueprint(auth_bp)
@@ -41,6 +47,19 @@ def create_app(overrides: dict | None = None) -> Flask:
     app.register_blueprint(admin_bp)
     registrar_cli(app)
     registrar_errores(app)  # H-08: 400, 403, 404, 405, 413, 429 y 500 con páginas genéricas
+
+    @app.route("/health", methods=["GET"])
+    @limiter.exempt  # Render y el monitoreo lo consultan seguido; no debe gastar el límite por IP
+    def health():
+        """Estado del servicio para Render y para el monitoreo (check 7). Sin datos internos."""
+        try:
+            db.session.execute(db.text("SELECT 1"))
+        except Exception as error:
+            # T-27 (fallo cerrado): si la base no responde, el servicio se declara no disponible.
+            # Solo el nombre de la clase de la excepción va al log, nunca su mensaje (H-08).
+            registrar("health_fallo", "error", excepcion=type(error).__name__)
+            return jsonify(estado="error"), 503
+        return jsonify(estado="ok")
 
     @app.before_request
     def denegar_por_defecto():

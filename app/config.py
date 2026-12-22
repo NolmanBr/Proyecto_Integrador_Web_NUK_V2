@@ -61,6 +61,11 @@ def cargar_configuracion() -> dict:
         "RATELIMIT_STORAGE_URI": "memory://",
         # T-27: si el almacenamiento del limitador falla, se rechaza la petición (no se ignora).
         "RATELIMIT_SWALLOW_ERRORS": False,
+        # T-01 / T-21 / T-28: detrás del proxy de Render el limitador solo vería la IP del proxy.
+        # Con BEHIND_PROXY=true se confía en UNA cabecera X-Forwarded-For (la de Render) para
+        # obtener la IP real del cliente. Solo activar donde hay un proxy de confianza delante;
+        # en local y en las pruebas queda apagado (si no, un cliente podría falsear su IP).
+        "BEHIND_PROXY": _booleana("BEHIND_PROXY", False),
         # T-08 / T-21 (DoS): ninguna petición puede traer un cuerpo de más de 16 KB; Werkzeug corta
         # con 413 antes de leer el formulario. El campo más largo (2000 caracteres, hasta 8 KB en
         # UTF-8 con caracteres de 4 bytes) más el token CSRF cabe de sobra.
