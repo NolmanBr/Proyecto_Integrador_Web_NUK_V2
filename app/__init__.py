@@ -80,6 +80,8 @@ def create_app(overrides: dict | None = None) -> Flask:
         # T-02: HSTS. El navegador solo la aplica cuando llega por HTTPS (Render).
         respuesta.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
         respuesta.headers["X-Content-Type-Options"] = "nosniff"
+        # T-08: refuerzo de frame-ancestors para navegadores antiguos (el monitoreo también lo verifica).
+        respuesta.headers["X-Frame-Options"] = "DENY"
         respuesta.headers["Referrer-Policy"] = "same-origin"
         return respuesta
 
