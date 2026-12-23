@@ -26,8 +26,11 @@ def create_app(overrides: dict | None = None) -> Flask:
         raise RuntimeError("DEBUG activo fuera del entorno local: la app no arranca.")
 
     if app.config["BEHIND_PROXY"]:
-        # T-01 / T-28: IP real del cliente (x_for=1) y esquema https (x_proto=1) desde el proxy de Render.
-        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)
+        # T-01 / T-28: IP real del cliente y esquema https (x_proto=1) desde el proxy de Render.
+        # x_for=2: el incidente del check 7 mostró que con x_for=1 la IP detectada cambiaba en
+        # cada petición (Render añade más de un salto antes de llegar al contenedor), lo que
+        # inutilizaba el límite de 5 intentos por minuto por IP. Ver docs/07-incidente.md.
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=2, x_proto=1)
 
     db.init_app(app)
     login_manager.init_app(app)

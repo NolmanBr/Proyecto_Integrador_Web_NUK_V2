@@ -48,7 +48,8 @@ def test_health_con_la_base_caida_responde_503_generico(app, monkeypatch, capsys
 
 
 def _intento_de_login(client, correo, ip):
-    cabeceras = {"X-Forwarded-For": ip}
+    # x_for=2: dos saltos en la cabecera (la IP real y un salto intermedio simulado), como en Render.
+    cabeceras = {"X-Forwarded-For": f"{ip}, 10.0.0.1"}
     html = client.get("/login", headers=cabeceras).get_data(as_text=True)
     return client.post(
         "/login",
