@@ -18,7 +18,7 @@ y cómo se aplicaron las reglas.
 |---|---|---|
 | saya0179 | Claude (Anthropic), en conversación de chat | Entender el enunciado y el reparto de tareas; preparar el entorno local (Python, entorno virtual, Docker); integrar el historial de commits del repositorio anterior en este; escribir y probar el endpoint `/health` y el soporte de proxy (`ProxyFix`) para Render (PR #19); guía de GitHub, SonarQube Cloud y Render. Verificó a mano: ejecutó las 138 pruebas en su equipo, revisó el diff en GitHub Desktop y siguió los checks del pipeline en el PR. |
 | NolmanBr | Google Antigravity con Gemini | Para encontrar errores en el pipeline y analizar el código con SonarQube. |
-| KathiaB18 | _(completar: herramientas y para qué)_ | _(completar)_ |
+| KathiaB18 | Claude Code (extensión de Visual Studio Code, Anthropic) | Entender la estructura del repositorio y cómo ejecutar la aplicación en local (entorno virtual, usuarios semilla ficticios); resolver los avisos de importación de Pylance en VS Code; rediseñar la interfaz con criterios de UX/UI y accesibilidad (plantillas Jinja2, `estilos.css`, macros en `_ui.html`, diseño adaptable y modo oscuro, sin estilos ni scripts en línea para respetar la CSP) y pasar al español los mensajes de validación de `formularios.py` sin cambiar las reglas (PR #22); validar la descripción del PR (todos los formularios POST conservan el token CSRF y ninguna plantilla usa el filtro `safe`); auditoría de solo lectura del avance contra el enunciado y la guía del pipeline. Las 138 pruebas pasaron después de los cambios y el PR #22 fue revisado y aprobado por otro integrante antes del merge. |
 
 ---
 
