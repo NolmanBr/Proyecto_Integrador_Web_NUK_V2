@@ -105,5 +105,5 @@ el bloqueo por cuenta (sección 3), que no depende de identificar la IP del clie
 - Script de simulación: `simular_fuerza_bruta.py` (en el repositorio del equipo, fuera de la
   aplicación).
 - Logs de Render con los eventos citados arriba (capturas en `docs/evidencias/`).
-- PR del primer intento de corrección: `fix/proxy-ip-real` — _(pegar enlace del PR #29)_
-- Ejecución del pipeline que lo desplegó: _(pegar enlace de la ejecución #61)_
+- PR del primer intento de corrección: https://github.com/NolmanBr/Proyecto_Integrador_Web_NUK_V2/pull/29
+- Ejecución del pipeline que lo desplegó: https://github.com/NolmanBr/Proyecto_Integrador_Web_NUK_V2/actions/runs/51262167358
