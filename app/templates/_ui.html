@@ -1,0 +1,58 @@
+{# Componentes de interfaz compartidos. Se importan con: {% import "_ui.html" as ui with context %}
+   T-08 / H-05: todo se dibuja con autoescape de Jinja2 (sin el filtro safe), sin estilos en línea
+   ni scripts, para que funcione con la CSP "default-src 'self'". #}
+
+{# Mensajes flash. Los errores se anuncian de inmediato (alert); los avisos, con cortesía (status). #}
+{% macro avisos() %}
+  {% with mensajes = get_flashed_messages(with_categories=true) %}
+    {% if mensajes %}
+      <div class="avisos">
+        {% for categoria, mensaje in mensajes %}
+          <p class="aviso aviso--{{ categoria }}" role="{{ 'alert' if categoria == 'error' else 'status' }}">{{ mensaje }}</p>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+{% endmacro %}
+
+{# Campo de formulario accesible: etiqueta asociada, texto de ayuda y errores enlazados con
+   aria-describedby, y aria-invalid cuando el servidor rechazó el valor. Los atributos extra
+   (autocomplete, maxlength, rows...) se pasan tal cual al control. #}
+{% macro campo(field, ayuda=none) %}
+  {%- set ids = [] -%}
+  {%- if ayuda %}{% set _ = ids.append(field.id ~ '-ayuda') %}{% endif -%}
+  {%- if field.errors %}{% set _ = ids.append(field.id ~ '-error') %}{% endif -%}
+  {%- set attrs = dict(kwargs) -%}
+  {%- if ids %}{% set _ = attrs.update({'aria-describedby': ids | join(' ')}) %}{% endif -%}
+  {%- if field.errors %}{% set _ = attrs.update({'aria-invalid': 'true'}) %}{% endif -%}
+  <div class="campo{{ ' campo--error' if field.errors else '' }}">
+    {{ field.label(class="campo__etiqueta") }}
+    {{ field(class="campo__control", **attrs) }}
+    {% if ayuda %}<p class="campo__ayuda" id="{{ field.id }}-ayuda">{{ ayuda }}</p>{% endif %}
+    {% if field.errors %}<p class="campo__error" id="{{ field.id }}-error">{{ field.errors | join(' ') }}</p>{% endif %}
+  </div>
+{% endmacro %}
+
+{# Insignia de color para el estado del reporte (el texto siempre acompaña al color). #}
+{% macro estado(clave, estados) %}
+  <span class="insignia insignia--{{ clave }}">{{ estados[clave] }}</span>
+{% endmacro %}
+
+{# Íconos SVG decorativos (aria-hidden): el texto visible siempre dice lo mismo. #}
+{% macro icono(nombre) %}
+  {%- set trazos = {
+    'edificio': 'M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h2a2 2 0 0 1 2 2v10M2 21h20M8 7h4M8 11h4M8 15h4',
+    'bandeja': 'M22 12h-6l-2 3h-4l-2-3H2M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z',
+    'usuarios': 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',
+    'lista': 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',
+    'mas': 'M12 5v14M5 12h14',
+    'volver': 'M19 12H5M12 19l-7-7 7-7',
+    'filtro': 'M22 3H2l8 9.5V19l4 2v-8.5L22 3z',
+  } -%}
+  <svg class="icono" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="{{ trazos[nombre] }}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+{%- endmacro %}
+
+{# Enlace "volver" con flecha. #}
+{% macro volver(url, texto) %}
+  <a class="volver" href="{{ url }}">{{ icono('volver') }}<span>{{ texto }}</span></a>
+{% endmacro %}

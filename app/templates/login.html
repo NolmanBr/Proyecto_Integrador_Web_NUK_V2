@@ -1,17 +1,27 @@
 {% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
 {% block titulo %}Iniciar sesión · PH Reportes{% endblock %}
+{% block clase_cuerpo %}pagina-acceso{% endblock %}
+{# Los mensajes se muestran dentro de la tarjeta, junto al formulario. #}
+{% block avisos %}{% endblock %}
 {% block contenido %}
-  <h1>Iniciar sesión</h1>
-  <form method="post" action="{{ url_for('auth.login') }}" novalidate>
-    {{ form.hidden_tag() }}  {# token CSRF de Flask-WTF #}
-    <p>
-      {{ form.correo.label }}<br>
-      {{ form.correo(autocomplete="username", maxlength=254) }}
-    </p>
-    <p>
-      {{ form.contrasena.label }}<br>
-      {{ form.contrasena(autocomplete="current-password", maxlength=128) }}
-    </p>
-    <p>{{ form.enviar() }}</p>
-  </form>
+  <section class="acceso">
+    <div class="tarjeta acceso__tarjeta">
+      <span class="acceso__logo">{{ ui.icono('edificio') }}</span>
+      <h1 class="acceso__titulo">Iniciar sesión</h1>
+      <p class="texto-tenue">Ingresa con la cuenta que te entregó la administración del edificio.</p>
+
+      {# T-17 / H-07: el único mensaje de error es genérico; no se marca qué campo falló. #}
+      {{ ui.avisos() }}
+
+      <form method="post" action="{{ url_for('auth.login') }}" class="formulario" novalidate>
+        {{ form.hidden_tag() }}  {# token CSRF de Flask-WTF #}
+        {{ ui.campo(form.correo, autocomplete="username", maxlength=254, autofocus=true,
+                    placeholder="nombre@ejemplo.com") }}
+        {{ ui.campo(form.contrasena, autocomplete="current-password", maxlength=128) }}
+        {{ form.enviar(class="boton boton--primario boton--bloque") }}
+      </form>
+    </div>
+    <p class="acceso__nota">¿No tienes cuenta? Solicítala a la administración: no hay registro abierto.</p>
+  </section>
 {% endblock %}

@@ -1,38 +1,76 @@
 <!DOCTYPE html>
+{% import "_ui.html" as ui with context %}
 <html lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <title>{% block titulo %}PH Reportes{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='estilos.css') }}">
 </head>
-<body>
-  <header>
-    <strong><a href="{{ url_for('auth.inicio') }}">PH Reportes</a></strong>
-    {% if current_user.is_authenticated %}
-      {% if current_user.rol == 'admin' %}
-        <a href="{{ url_for('admin.reportes') }}">Bandeja</a>
-        <a href="{{ url_for('admin.usuarios') }}">Usuarios</a>
-      {% else %}
-        <a href="{{ url_for('reportes.lista') }}">Mis reportes</a>
+<body class="{% block clase_cuerpo %}{% endblock %}">
+  {# Accesibilidad: quien navega con teclado o lector de pantalla salta directo al contenido. #}
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <header class="cabecera">
+    <div class="contenedor cabecera__interior">
+      <a class="marca" href="{{ url_for('auth.inicio') }}">
+        <span class="marca__logo">{{ ui.icono('edificio') }}</span>
+        <span>PH Reportes</span>
+      </a>
+
+      {% if current_user.is_authenticated %}
+        {% set ep = request.endpoint or '' %}
+        {# Los enlaces solo orientan; el permiso real se verifica en el servidor (H-02). #}
+        <nav class="nav" aria-label="Principal">
+          <ul class="nav__lista">
+            {% if current_user.rol == 'admin' %}
+              <li><a class="nav__enlace" href="{{ url_for('admin.reportes') }}"
+                     {% if ep in ('admin.reportes', 'admin.detalle') %}aria-current="page"{% endif %}>
+                {{ ui.icono('bandeja') }}<span>Bandeja</span></a></li>
+              <li><a class="nav__enlace" href="{{ url_for('admin.usuarios') }}"
+                     {% if ep == 'admin.usuarios' %}aria-current="page"{% endif %}>
+                {{ ui.icono('usuarios') }}<span>Usuarios</span></a></li>
+            {% else %}
+              <li><a class="nav__enlace" href="{{ url_for('reportes.lista') }}"
+                     {% if ep in ('reportes.lista', 'reportes.detalle') %}aria-current="page"{% endif %}>
+                {{ ui.icono('lista') }}<span>Mis reportes</span></a></li>
+              <li><a class="nav__enlace" href="{{ url_for('reportes.nuevo') }}"
+                     {% if ep == 'reportes.nuevo' %}aria-current="page"{% endif %}>
+                {{ ui.icono('mas') }}<span>Nuevo reporte</span></a></li>
+            {% endif %}
+          </ul>
+        </nav>
+
+        <div class="sesion">
+          <span class="sesion__usuario">
+            <span class="avatar" aria-hidden="true">{{ current_user.nombre[:1] | upper }}</span>
+            <span class="sesion__datos">
+              <span class="sesion__nombre">{{ current_user.nombre }}</span>
+              <span class="sesion__rol">{{ 'Administración' if current_user.rol == 'admin' else 'Apto. ' ~ current_user.apartamento }}</span>
+            </span>
+          </span>
+          {# T-03 / T-09: cerrar sesión solo por POST con token CSRF. #}
+          <form method="post" action="{{ url_for('auth.logout') }}" class="en-linea">
+            {{ logout_form.hidden_tag() }}
+            {{ logout_form.enviar(class="boton boton--secundario boton--pequeno") }}
+          </form>
+        </div>
       {% endif %}
-      {# T-03 / T-09: cerrar sesión solo por POST con token CSRF. #}
-      <form method="post" action="{{ url_for('auth.logout') }}" class="en-linea">
-        {{ logout_form.hidden_tag() }}
-        {{ logout_form.enviar() }}
-      </form>
-    {% endif %}
+    </div>
   </header>
 
   {# T-08 / H-05: autoescape de Jinja2 activo; prohibido el filtro safe en estas plantillas. #}
-  {% with mensajes = get_flashed_messages(with_categories=true) %}
-    {% for categoria, mensaje in mensajes %}
-      <p class="{{ categoria }}" role="alert">{{ mensaje }}</p>
-    {% endfor %}
-  {% endwith %}
+  {% block avisos %}
+    <div class="contenedor">{{ ui.avisos() }}</div>
+  {% endblock %}
 
-  <main>
+  <main id="contenido" class="contenedor principal" tabindex="-1">
     {% block contenido %}{% endblock %}
   </main>
+
+  <footer class="pie">
+    <div class="contenedor">PH Reportes · Gestión de incidencias del edificio</div>
+  </footer>
 </body>
 </html>

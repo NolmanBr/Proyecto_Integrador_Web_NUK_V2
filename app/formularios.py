@@ -35,6 +35,17 @@ PATRON_CORREO = r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
 PATRON_TELEFONO = r"^[0-9+()\- ]{7,30}$"
 PATRON_APARTAMENTO = r"^[A-Za-z0-9\- ]{1,20}$"
 
+# Mensajes de validación en español (WTForms los trae en inglés por defecto).
+OBLIGATORIO = "Este campo es obligatorio."
+
+
+def entre(minimo: int, maximo: int) -> Length:
+    return Length(minimo, maximo, message=f"Debe tener entre {minimo} y {maximo} caracteres.")
+
+
+def hasta(maximo: int) -> Length:
+    return Length(max=maximo, message=f"Debe tener como máximo {maximo} caracteres.")
+
 
 def recortar(valor):
     return valor.strip() if isinstance(valor, str) else valor
@@ -42,22 +53,22 @@ def recortar(valor):
 
 class ReporteForm(FlaskForm):
     # T-08 / T-21: longitudes máximas iguales a las columnas del modelo.
-    titulo = StringField("Título", filters=[recortar], validators=[DataRequired(), Length(5, 120)])
+    titulo = StringField("Título", filters=[recortar], validators=[DataRequired(OBLIGATORIO), entre(5, 120)])
     # T-07: SelectField rechaza cualquier valor fuera de la lista cerrada.
     categoria = SelectField(
         "Categoría",
         choices=[SelectChoice(c, ETIQUETAS_CATEGORIA[c]) for c in CATEGORIAS],
-        validators=[DataRequired()],
+        validators=[DataRequired(OBLIGATORIO)],
     )
     descripcion = TextAreaField(
-        "Descripción", filters=[recortar], validators=[DataRequired(), Length(10, 2000)]
+        "Descripción", filters=[recortar], validators=[DataRequired(OBLIGATORIO), entre(10, 2000)]
     )
     enviar = SubmitField("Crear reporte")
 
 
 class ComentarioForm(FlaskForm):
     texto = TextAreaField(
-        "Comentario", filters=[recortar], validators=[DataRequired(), Length(1, 1000)]
+        "Comentario", filters=[recortar], validators=[DataRequired(OBLIGATORIO), entre(1, 1000)]
     )
     enviar = SubmitField("Comentar")
 
@@ -68,13 +79,13 @@ class CambioEstadoForm(FlaskForm):
     estado = SelectField(
         "Nuevo estado",
         choices=[SelectChoice("en_proceso", "En proceso"), SelectChoice("cerrado", "Cerrado")],
-        validators=[DataRequired()],
+        validators=[DataRequired(OBLIGATORIO)],
     )
     # Obligatoria solo al cerrar: se comprueba en la ruta.
     solucion = TextAreaField(
         "Solución (obligatoria al cerrar)",
         filters=[recortar],
-        validators=[Optional(), Length(max=2000)],
+        validators=[Optional(), hasta(2000)],
     )
     enviar = SubmitField("Cambiar estado")
 
@@ -84,18 +95,18 @@ class UsuarioForm(FlaskForm):
         "Correo",
         filters=[recortar],
         validators=[
-            DataRequired(),
-            Length(max=254),
+            DataRequired(OBLIGATORIO),
+            hasta(254),
             Regexp(PATRON_CORREO, message="Correo no válido."),
         ],
     )
-    nombre = StringField("Nombre", filters=[recortar], validators=[DataRequired(), Length(max=100)])
+    nombre = StringField("Nombre", filters=[recortar], validators=[DataRequired(OBLIGATORIO), hasta(100)])
     apartamento = StringField(
         "Apartamento",
         filters=[recortar],
         validators=[
-            DataRequired(),
-            Length(max=20),
+            DataRequired(OBLIGATORIO),
+            hasta(20),
             Regexp(PATRON_APARTAMENTO, message="Solo letras, números, espacios y guiones."),
         ],
     )
@@ -104,17 +115,17 @@ class UsuarioForm(FlaskForm):
         filters=[recortar],
         validators=[
             Optional(),
-            Length(max=30),
+            hasta(30),
             Regexp(PATRON_TELEFONO, message="Solo dígitos, espacios, +, - y paréntesis (7 a 30)."),
         ],
     )
     # T-25: el rol solo se asigna al crear y se valida contra la lista blanca ROLES.
-    rol = SelectField("Rol", choices=[SelectChoice(r, r) for r in ROLES], validators=[DataRequired()])
+    rol = SelectField("Rol", choices=[SelectChoice(r, r) for r in ROLES], validators=[DataRequired(OBLIGATORIO)])
     # T-01: el mínimo de 12 caracteres lo aplica hash_password(); aquí solo el máximo.
-    contrasena = PasswordField("Contraseña", validators=[DataRequired(), Length(max=128)])
+    contrasena = PasswordField("Contraseña", validators=[DataRequired(OBLIGATORIO), hasta(128)])
     confirmacion = PasswordField(
         "Repite la contraseña",
-        validators=[DataRequired(), EqualTo("contrasena", message="Las contraseñas no coinciden.")],
+        validators=[DataRequired(OBLIGATORIO), EqualTo("contrasena", message="Las contraseñas no coinciden.")],
     )
     enviar = SubmitField("Crear usuario")
 

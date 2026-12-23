@@ -1,40 +1,74 @@
 {# Navegación de páginas (20 por página, T-22). Conserva solo los filtros ya validados. #}
 {% macro paginacion(pagina, endpoint, filtros) %}
   {% if pagina.pages > 1 %}
-    <nav aria-label="Paginación">
+    <nav class="paginacion" aria-label="Paginación">
       {% if pagina.has_prev %}
-        <a href="{{ url_for(endpoint, page=pagina.prev_num, **filtros) }}">&laquo; Anterior</a>
+        <a class="boton boton--secundario boton--pequeno" href="{{ url_for(endpoint, page=pagina.prev_num, **filtros) }}">&laquo; Anterior</a>
+      {% else %}
+        <span class="boton boton--secundario boton--pequeno boton--inactivo" aria-hidden="true">&laquo; Anterior</span>
       {% endif %}
-      <span>Página {{ pagina.page }} de {{ pagina.pages }}</span>
+      <span class="paginacion__estado">Página {{ pagina.page }} de {{ pagina.pages }}</span>
       {% if pagina.has_next %}
-        <a href="{{ url_for(endpoint, page=pagina.next_num, **filtros) }}">Siguiente &raquo;</a>
+        <a class="boton boton--secundario boton--pequeno" href="{{ url_for(endpoint, page=pagina.next_num, **filtros) }}">Siguiente &raquo;</a>
+      {% else %}
+        <span class="boton boton--secundario boton--pequeno boton--inactivo" aria-hidden="true">Siguiente &raquo;</span>
       {% endif %}
     </nav>
   {% endif %}
 {% endmacro %}
 
 {% macro filtros_form(endpoint, filtros, estados, categorias) %}
-  <form method="get" action="{{ url_for(endpoint) }}">
+  <form method="get" action="{{ url_for(endpoint) }}" class="tarjeta filtros" role="search" aria-label="Filtrar reportes">
     {# T-07: el servidor recorta q a 100 caracteres y escapa los comodines; maxlength solo orienta. #}
-    <label>Buscar en el título
-      <input type="search" name="q" maxlength="100" value="{{ filtros.get('q', '') }}">
-    </label>
-    <label>Estado
-      <select name="estado">
+    <div class="campo filtros__busqueda">
+      <label class="campo__etiqueta" for="filtro-q">Buscar en el título</label>
+      <input class="campo__control" id="filtro-q" type="search" name="q" maxlength="100" value="{{ filtros.get('q', '') }}" placeholder="Ej.: fuga, ascensor…">
+    </div>
+    <div class="campo">
+      <label class="campo__etiqueta" for="filtro-estado">Estado</label>
+      <select class="campo__control" id="filtro-estado" name="estado">
         <option value="">Todos</option>
         {% for clave, etiqueta in estados.items() %}
           <option value="{{ clave }}" {% if filtros.get('estado') == clave %}selected{% endif %}>{{ etiqueta }}</option>
         {% endfor %}
       </select>
-    </label>
-    <label>Categoría
-      <select name="categoria">
+    </div>
+    <div class="campo">
+      <label class="campo__etiqueta" for="filtro-categoria">Categoría</label>
+      <select class="campo__control" id="filtro-categoria" name="categoria">
         <option value="">Todas</option>
         {% for clave, etiqueta in categorias.items() %}
           <option value="{{ clave }}" {% if filtros.get('categoria') == clave %}selected{% endif %}>{{ etiqueta }}</option>
         {% endfor %}
       </select>
-    </label>
-    <button type="submit">Filtrar</button>
+    </div>
+    <div class="filtros__acciones">
+      <button type="submit" class="boton boton--primario">Filtrar</button>
+      {% if filtros %}
+        <a class="boton boton--fantasma" href="{{ url_for(endpoint) }}">Limpiar</a>
+      {% endif %}
+    </div>
   </form>
+{% endmacro %}
+
+{# Resumen de resultados sobre la tabla. #}
+{% macro resumen(pagina, filtros) %}
+  <p class="resumen" role="status">
+    {{ pagina.total }} {{ 'reporte' if pagina.total == 1 else 'reportes' }}{{ ' con los filtros aplicados' if filtros else '' }}
+  </p>
+{% endmacro %}
+
+{# Estado vacío de una lista de reportes. Conserva el texto "No hay reportes." #}
+{% macro sin_reportes(endpoint, filtros, accion_url=none, accion_texto=none) %}
+  <div class="tarjeta estado-vacio">
+    <p class="estado-vacio__titulo">No hay reportes.</p>
+    {% if filtros %}
+      <p class="texto-tenue">Prueba con otros filtros o <a href="{{ url_for(endpoint) }}">quita los filtros</a>.</p>
+    {% elif accion_url %}
+      <p class="texto-tenue">Cuando tengas un problema en el edificio, regístralo aquí.</p>
+      <p><a class="boton boton--primario" href="{{ accion_url }}">{{ accion_texto }}</a></p>
+    {% else %}
+      <p class="texto-tenue">Cuando los residentes registren incidencias aparecerán aquí.</p>
+    {% endif %}
+  </div>
 {% endmacro %}

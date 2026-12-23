@@ -1,17 +1,55 @@
 {% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
 {% block titulo %}Inicio · PH Reportes{% endblock %}
 {% block contenido %}
-  <h1>Hola, {{ current_user.nombre }} ({{ current_user.rol }})</h1>
+  <div class="encabezado-pagina">
+    <div>
+      <p class="sobretitulo">{{ 'Panel de administración' if current_user.rol == 'admin' else 'Panel del residente' }}</p>
+      <h1>Hola, {{ current_user.nombre }} ({{ current_user.rol }})</h1>
+      <p class="texto-tenue">¿Qué quieres hacer hoy?</p>
+    </div>
+  </div>
+
   {# Los enlaces solo orientan; el permiso real se verifica en el servidor (H-02). #}
-  {% if current_user.rol == 'admin' %}
-    <ul>
-      <li><a href="{{ url_for('admin.reportes') }}">Bandeja de reportes</a></li>
-      <li><a href="{{ url_for('admin.usuarios') }}">Usuarios</a></li>
-    </ul>
-  {% else %}
-    <ul>
-      <li><a href="{{ url_for('reportes.lista') }}">Mis reportes</a></li>
-      <li><a href="{{ url_for('reportes.nuevo') }}">Crear reporte</a></li>
-    </ul>
-  {% endif %}
+  <ul class="accesos">
+    {% if current_user.rol == 'admin' %}
+      <li>
+        <a class="tarjeta acceso-rapido" href="{{ url_for('admin.reportes') }}">
+          <span class="acceso-rapido__icono">{{ ui.icono('bandeja') }}</span>
+          <span class="acceso-rapido__texto">
+            <strong>Bandeja de reportes</strong>
+            <span>Revisa las incidencias, comenta y cambia su estado.</span>
+          </span>
+        </a>
+      </li>
+      <li>
+        <a class="tarjeta acceso-rapido" href="{{ url_for('admin.usuarios') }}">
+          <span class="acceso-rapido__icono">{{ ui.icono('usuarios') }}</span>
+          <span class="acceso-rapido__texto">
+            <strong>Usuarios</strong>
+            <span>Crea cuentas para residentes y desactiva las que ya no se usan.</span>
+          </span>
+        </a>
+      </li>
+    {% else %}
+      <li>
+        <a class="tarjeta acceso-rapido" href="{{ url_for('reportes.lista') }}">
+          <span class="acceso-rapido__icono">{{ ui.icono('lista') }}</span>
+          <span class="acceso-rapido__texto">
+            <strong>Mis reportes</strong>
+            <span>Consulta el estado de tus incidencias y la respuesta de la administración.</span>
+          </span>
+        </a>
+      </li>
+      <li>
+        <a class="tarjeta acceso-rapido" href="{{ url_for('reportes.nuevo') }}">
+          <span class="acceso-rapido__icono">{{ ui.icono('mas') }}</span>
+          <span class="acceso-rapido__texto">
+            <strong>Crear reporte</strong>
+            <span>Avisa de una fuga, un daño eléctrico, ruido u otro problema del edificio.</span>
+          </span>
+        </a>
+      </li>
+    {% endif %}
+  </ul>
 {% endblock %}

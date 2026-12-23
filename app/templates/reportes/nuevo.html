@@ -1,18 +1,27 @@
 {% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
 {% block titulo %}Nuevo reporte · PH Reportes{% endblock %}
 {% block contenido %}
-  <h1>Nuevo reporte</h1>
-  {# T-06: el formulario no tiene autor, estado ni solución; el servidor los fija. #}
-  <form method="post" action="{{ url_for('reportes.nuevo') }}" novalidate>
-    {{ form.hidden_tag() }}
-    {% for campo in [form.titulo, form.categoria, form.descripcion] %}
-      <p>
-        {{ campo.label }}<br>
-        {{ campo() }}
-        {% for error in campo.errors %}<br><span class="error">{{ error }}</span>{% endfor %}
-      </p>
-    {% endfor %}
-    {{ form.enviar() }}
-  </form>
-  <p><a href="{{ url_for('reportes.lista') }}">Volver a mis reportes</a></p>
+  {{ ui.volver(url_for('reportes.lista'), 'Volver a mis reportes') }}
+  <div class="encabezado-pagina">
+    <div>
+      <h1>Nuevo reporte</h1>
+      <p class="texto-tenue">Describe el problema con detalle para que la administración pueda atenderlo rápido.</p>
+    </div>
+  </div>
+
+  <section class="tarjeta tarjeta--formulario">
+    {# T-06: el formulario no tiene autor, estado ni solución; el servidor los fija. #}
+    <form method="post" action="{{ url_for('reportes.nuevo') }}" class="formulario" novalidate>
+      {{ form.hidden_tag() }}
+      {{ ui.campo(form.titulo, 'Entre 5 y 120 caracteres. Ej.: «Fuga de agua en el baño».', maxlength=120) }}
+      {{ ui.campo(form.categoria, 'Elige la que mejor describa el problema.') }}
+      {{ ui.campo(form.descripcion, 'Entre 10 y 2000 caracteres. Indica dónde está, desde cuándo ocurre y cómo te afecta.',
+                  rows=6, maxlength=2000) }}
+      <div class="formulario__acciones">
+        {{ form.enviar(class="boton boton--primario") }}
+        <a class="boton boton--fantasma" href="{{ url_for('reportes.lista') }}">Cancelar</a>
+      </div>
+    </form>
+  </section>
 {% endblock %}
