@@ -131,3 +131,11 @@ jobs:
           image: ${{ env.IMAGE }}
           format: spdx-json
           artifact-name: sbom.spdx.json
+
+      - name: Desplegar en Render (imagen exacta del commit aprobado)
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          set -euo pipefail
+          IMG=$(python3 -c 'import os,urllib.parse; print(urllib.parse.quote(os.environ["IMAGE"], safe=""))')
+          curl --fail --silent --show-error --output /dev/null "${RENDER_DEPLOY_HOOK_URL}&imgURL=${IMG}"
