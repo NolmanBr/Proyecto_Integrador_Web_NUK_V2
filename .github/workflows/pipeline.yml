@@ -139,3 +139,10 @@ jobs:
           set -euo pipefail
           IMG=$(python3 -c 'import os,urllib.parse; print(urllib.parse.quote(os.environ["IMAGE"], safe=""))')
           curl --fail --silent --show-error --output /dev/null "${RENDER_DEPLOY_HOOK_URL}&imgURL=${IMG}"
+
+      - name: Marcar la imagen desplegada como produccion (la reescanea el monitoreo)
+        run: |
+          set -euo pipefail
+          PROD="ghcr.io/${GITHUB_REPOSITORY,,}:produccion"
+          docker tag "$IMAGE" "$PROD"
+          docker push "$PROD"

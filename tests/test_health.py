@@ -21,6 +21,7 @@ def test_health_lleva_las_cabeceras_de_seguridad(app):
     cabeceras = app.test_client().get("/health").headers
     assert "Content-Security-Policy" in cabeceras
     assert cabeceras["X-Content-Type-Options"] == "nosniff"
+    assert cabeceras["X-Frame-Options"] == "DENY"
 
 
 def test_health_no_gasta_el_limite_por_ip(app):
