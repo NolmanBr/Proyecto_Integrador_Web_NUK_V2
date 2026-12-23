@@ -33,6 +33,8 @@ pudo resolver sin introducir un riesgo peor. Esa es la historia que recoge este 
 | 05:51:04 | 11.º intento | `evento=login_fallido`, **`motivo='cuenta_bloqueada'`** |
 | 05:51:06 – 05:51:12 | 4 intentos más | Mismo resultado: `motivo='cuenta_bloqueada'` |
 
+![Logs de Render: la IP cambia entre peticiones y, en el intento 11, el bloqueo por cuenta se activa](evidencias/incidente-logs-ip-y-bloqueo.png)
+
 **Lo que no apareció en ningún momento:** ninguna respuesta `HTTP 429` ni ningún
 `evento=limite_excedido`, pese a que se hicieron 10 intentos en menos de 20 segundos
 (el límite configurado es de 5 por minuto por IP).
@@ -65,6 +67,8 @@ verde, y el cambio se desplegó (PR `fix/proxy-ip-real`, ejecución #61 del pipe
 **Resultado tras el despliegue:** se repitió la ráfaga y la `ip=` **siguió cambiando** entre
 peticiones (`10.194.73.223`, `10.194.98.155`, `10.197.76.28`...), y siguió sin aparecer ningún
 `429` ni `limite_excedido`. El cambio de `x_for=1` a `x_for=2` no corrigió el problema.
+
+![Logs de Render tras desplegar x_for=2: la IP sigue cambiando entre peticiones](evidencias/incidente-correccion-sigue-fallando.png)
 
 ## 6. Por qué se decidió no seguir adivinando el número de saltos
 
@@ -104,6 +108,7 @@ el bloqueo por cuenta (sección 3), que no depende de identificar la IP del clie
 
 - Script de simulación: `simular_fuerza_bruta.py` (en el repositorio del equipo, fuera de la
   aplicación).
-- Logs de Render con los eventos citados arriba (capturas en `docs/evidencias/`).
+- Logs de Render con los eventos citados arriba: `docs/evidencias/incidente-logs-ip-y-bloqueo.png` y
+  `docs/evidencias/incidente-correccion-sigue-fallando.png`.
 - PR del primer intento de corrección: https://github.com/NolmanBr/Proyecto_Integrador_Web_NUK_V2/pull/29
 - Ejecución del pipeline que lo desplegó: https://github.com/NolmanBr/Proyecto_Integrador_Web_NUK_V2/actions/runs/51262167358
