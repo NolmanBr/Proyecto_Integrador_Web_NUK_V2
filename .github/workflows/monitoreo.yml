@@ -1,0 +1,45 @@
+name: Monitoreo
+
+# Paso 8 de la guía / check 7: vigila la app en producción cada 6 horas.
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    steps:
+      - name: /health responde 200
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          # El plan gratuito de Render tarda en despertar: 3 intentos antes de fallar.
+          for i in 1 2 3; do
+            curl -fsS --max-time 90 "$APP_URL/health" && exit 0
+            sleep 30
+          done
+          exit 1
+
+  cabeceras:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Cabeceras de seguridad presentes (paso 8.1)
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          H=$(curl -fsSI --max-time 90 "$APP_URL/login")
+          for c in "content-security-policy" "x-content-type-options: nosniff" "strict-transport-security" "x-frame-options: deny"; do
+            echo "$H" | grep -qi "$c" || { echo "Falta la cabecera: $c"; exit 1; }
+          done
+
+  reescaneo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Reescanear con Trivy la imagen en producción (paso 8.4)
+        run: |
+          IMG="ghcr.io/${GITHUB_REPOSITORY,,}:produccion"
+          docker run --rm aquasec/trivy:0.57.1 image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 "$IMG"
