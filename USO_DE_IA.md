@@ -17,7 +17,7 @@ y cómo se aplicaron las reglas.
 | Integrante | Herramientas de IA usadas | Para qué |
 |---|---|---|
 | saya0179 | Claude (Anthropic), en conversación de chat | Entender el enunciado y el reparto de tareas; preparar el entorno local (Python, entorno virtual, Docker); integrar el historial de commits del repositorio anterior en este; escribir y probar el endpoint `/health` y el soporte de proxy (`ProxyFix`) para Render (PR #19); guía de GitHub, SonarQube Cloud y Render. Verificó a mano: ejecutó las 138 pruebas en su equipo, revisó el diff en GitHub Desktop y siguió los checks del pipeline en el PR. |
-| NolmanBr | _(completar: herramientas y para qué)_ | _(completar)_ |
+| NolmanBr | Google Antigravity con Gemini | Para encontrar errores en el pipeline y analizar el código con SonarQube |
 | KathiaB18 | _(completar: herramientas y para qué)_ | _(completar)_ |
 
 ---
