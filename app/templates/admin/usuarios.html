@@ -1,46 +1,69 @@
 {% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
 {% from "_paginacion.html" import paginacion %}
 {% block titulo %}Usuarios · Administración{% endblock %}
 {% block contenido %}
-  <h1>Usuarios</h1>
-  <table>
-    <thead>
-      <tr><th>#</th><th>Nombre</th><th>Correo</th><th>Apto.</th><th>Rol</th><th>Activo</th><th></th></tr>
-    </thead>
-    <tbody>
-      {% for usuario in pagina.items %}
-        <tr>
-          <td>{{ usuario.id }}</td>
-          <td>{{ usuario.nombre }}</td>
-          <td>{{ usuario.correo }}</td>
-          <td>{{ usuario.apartamento }}</td>
-          <td>{{ usuario.rol }}</td>
-          <td>{{ 'Sí' if usuario.activo else 'No' }}</td>
-          <td>
-            {% if usuario.activo and usuario.id != current_user.id %}
-              {# T-09: desactivar solo por POST con token CSRF. #}
-              <form method="post" action="{{ url_for('admin.desactivar_usuario', usuario_id=usuario.id) }}">
-                {{ form_accion.hidden_tag() }}
-                {{ form_accion.enviar() }}
-              </form>
-            {% endif %}
-          </td>
-        </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-  {{ paginacion(pagina, 'admin.usuarios', {}) }}
+  <div class="encabezado-pagina">
+    <div>
+      <h1>Usuarios</h1>
+      <p class="texto-tenue">No hay registro abierto: las cuentas solo las crea la administración.</p>
+    </div>
+  </div>
 
-  <h2>Crear usuario</h2>
-  <form method="post" action="{{ url_for('admin.usuarios') }}" novalidate>
-    {{ form.hidden_tag() }}
-    {% for campo in [form.correo, form.nombre, form.apartamento, form.telefono, form.rol, form.contrasena, form.confirmacion] %}
-      <p>
-        {{ campo.label }}<br>
-        {{ campo() }}
-        {% for error in campo.errors %}<br><span class="error">{{ error }}</span>{% endfor %}
-      </p>
-    {% endfor %}
-    {{ form.enviar() }}
-  </form>
+  <div class="dos-columnas">
+    <section aria-labelledby="titulo-lista-usuarios">
+      <h2 id="titulo-lista-usuarios" class="solo-lectores">Lista de usuarios</h2>
+      <div class="tarjeta tarjeta--tabla">
+        <table class="tabla">
+          <caption class="solo-lectores">Usuarios registrados</caption>
+          <thead>
+            <tr><th scope="col">#</th><th scope="col">Nombre</th><th scope="col">Correo</th><th scope="col">Apto.</th><th scope="col">Rol</th><th scope="col">Activo</th><th scope="col"><span class="solo-lectores">Acciones</span></th></tr>
+          </thead>
+          <tbody>
+            {% for usuario in pagina.items %}
+              <tr{% if not usuario.activo %} class="tabla__fila--inactiva"{% endif %}>
+                <td data-etiqueta="#" class="tabla__id">{{ usuario.id }}</td>
+                <td data-etiqueta="Nombre" class="tabla__principal">{{ usuario.nombre }}</td>
+                <td data-etiqueta="Correo" class="tabla__correo">{{ usuario.correo }}</td>
+                <td data-etiqueta="Apto." class="tabla__nowrap">{{ usuario.apartamento }}</td>
+                <td data-etiqueta="Rol"><span class="insignia insignia--rol-{{ usuario.rol }}">{{ usuario.rol }}</span></td>
+                <td data-etiqueta="Activo"><span class="insignia {{ 'insignia--activo' if usuario.activo else 'insignia--inactivo' }}">{{ 'Sí' if usuario.activo else 'No' }}</span></td>
+                <td data-etiqueta="Acciones" class="tabla__acciones">
+                  {% if usuario.activo and usuario.id != current_user.id %}
+                    {# T-09: desactivar solo por POST con token CSRF. #}
+                    <form method="post" action="{{ url_for('admin.desactivar_usuario', usuario_id=usuario.id) }}">
+                      {{ form_accion.hidden_tag() }}
+                      {{ form_accion.enviar(class="boton boton--peligro boton--pequeno", **{'aria-label': 'Desactivar a ' ~ usuario.nombre}) }}
+                    </form>
+                  {% elif usuario.id == current_user.id %}
+                    <span class="texto-tenue">Tu cuenta</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {{ paginacion(pagina, 'admin.usuarios', {}) }}
+    </section>
+
+    <section class="tarjeta tarjeta--formulario" aria-labelledby="titulo-crear-usuario">
+      <h2 id="titulo-crear-usuario">Crear usuario</h2>
+      <form method="post" action="{{ url_for('admin.usuarios') }}" class="formulario" novalidate>
+        {{ form.hidden_tag() }}
+        {{ ui.campo(form.correo, autocomplete="off", maxlength=254) }}
+        {{ ui.campo(form.nombre, autocomplete="off", maxlength=100) }}
+        <div class="formulario__fila">
+          {{ ui.campo(form.apartamento, 'Ej.: 4B o ADM-1.', maxlength=20) }}
+          {{ ui.campo(form.telefono, maxlength=30, inputmode="tel") }}
+        </div>
+        {{ ui.campo(form.rol, 'Un residente solo ve sus reportes; un admin ve todos.') }}
+        {{ ui.campo(form.contrasena, 'Mínimo 12 caracteres.', autocomplete="new-password", maxlength=128) }}
+        {{ ui.campo(form.confirmacion, autocomplete="new-password", maxlength=128) }}
+        <div class="formulario__acciones">
+          {{ form.enviar(class="boton boton--primario") }}
+        </div>
+      </form>
+    </section>
+  </div>
 {% endblock %}

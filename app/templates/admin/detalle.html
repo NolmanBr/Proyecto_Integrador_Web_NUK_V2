@@ -1,27 +1,27 @@
 {% extends "base.html" %}
-{% from "_reporte.html" import datos_reporte, formulario_comentario %}
+{% import "_ui.html" as ui with context %}
+{% from "_reporte.html" import detalle_reporte with context %}
 {% block titulo %}Reporte #{{ reporte.id }} · Administración{% endblock %}
 {% block contenido %}
-  {{ datos_reporte(reporte, comentarios, historial, estados, categorias, mostrar_residente=true) }}
-
-  {% if reporte.estado != 'cerrado' %}
-    <h2>Cambiar estado</h2>
-    <form method="post" action="{{ url_for('admin.cambiar_estado', reporte_id=reporte.id) }}" novalidate>
-      {{ form_estado.hidden_tag() }}
-      <p>
-        {{ form_estado.estado.label }}<br>
-        {{ form_estado.estado() }}
-        {% for error in form_estado.estado.errors %}<br><span class="error">{{ error }}</span>{% endfor %}
-      </p>
-      <p>
-        {{ form_estado.solucion.label }}<br>
-        {{ form_estado.solucion(rows=4, cols=60) }}
-        {% for error in form_estado.solucion.errors %}<br><span class="error">{{ error }}</span>{% endfor %}
-      </p>
-      {{ form_estado.enviar() }}
-    </form>
-  {% endif %}
-
-  {{ formulario_comentario(form_comentario, url_for('admin.comentar', reporte_id=reporte.id)) }}
-  <p><a href="{{ url_for('admin.reportes') }}">Volver a la bandeja</a></p>
+  {{ ui.volver(url_for('admin.reportes'), 'Volver a la bandeja') }}
+  {% call detalle_reporte(reporte, comentarios, historial, estados, categorias, form_comentario,
+                          url_for('admin.comentar', reporte_id=reporte.id), mostrar_residente=true) %}
+    <section class="tarjeta tarjeta--destacada">
+      <h2>Cambiar estado</h2>
+      {% if reporte.estado != 'cerrado' %}
+        {# T-05: el servidor solo acepta abierto → en proceso → cerrado; la solución es obligatoria al cerrar. #}
+        <p class="texto-tenue">Abierto → En proceso → Cerrado. Para cerrar, registra la solución.</p>
+        <form method="post" action="{{ url_for('admin.cambiar_estado', reporte_id=reporte.id) }}" class="formulario" novalidate>
+          {{ form_estado.hidden_tag() }}
+          {{ ui.campo(form_estado.estado) }}
+          {{ ui.campo(form_estado.solucion, 'Máximo 2000 caracteres.', rows=4, maxlength=2000) }}
+          <div class="formulario__acciones">
+            {{ form_estado.enviar(class="boton boton--primario") }}
+          </div>
+        </form>
+      {% else %}
+        <p class="texto-tenue">El reporte está cerrado. Es un estado final: no se reabre ni se borra.</p>
+      {% endif %}
+    </section>
+  {% endcall %}
 {% endblock %}

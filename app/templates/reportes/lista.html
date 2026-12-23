@@ -1,31 +1,41 @@
 {% extends "base.html" %}
-{% from "_paginacion.html" import paginacion, filtros_form %}
+{% import "_ui.html" as ui with context %}
+{% from "_paginacion.html" import paginacion, filtros_form, resumen, sin_reportes %}
 {% block titulo %}Mis reportes · PH Reportes{% endblock %}
 {% block contenido %}
-  <h1>Mis reportes</h1>
-  <p><a href="{{ url_for('reportes.nuevo') }}">Crear reporte</a></p>
+  <div class="encabezado-pagina">
+    <div>
+      <h1>Mis reportes</h1>
+      <p class="texto-tenue">Sigue el avance de las incidencias que registraste.</p>
+    </div>
+    <a class="boton boton--primario" href="{{ url_for('reportes.nuevo') }}">{{ ui.icono('mas') }}<span>Crear reporte</span></a>
+  </div>
 
   {{ filtros_form('reportes.lista', filtros, estados, categorias) }}
 
   {% if pagina.items %}
-    <table>
-      <thead>
-        <tr><th>#</th><th>Título</th><th>Categoría</th><th>Estado</th><th>Creado (UTC)</th></tr>
-      </thead>
-      <tbody>
-        {% for reporte in pagina.items %}
-          <tr>
-            <td>{{ reporte.id }}</td>
-            <td><a href="{{ url_for('reportes.detalle', reporte_id=reporte.id) }}">{{ reporte.titulo }}</a></td>
-            <td>{{ categorias[reporte.categoria] }}</td>
-            <td>{{ estados[reporte.estado] }}</td>
-            <td>{{ reporte.creado_en.strftime('%Y-%m-%d %H:%M') }}</td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+    {{ resumen(pagina, filtros) }}
+    <div class="tarjeta tarjeta--tabla">
+      <table class="tabla">
+        <caption class="solo-lectores">Mis reportes</caption>
+        <thead>
+          <tr><th scope="col">#</th><th scope="col">Título</th><th scope="col">Categoría</th><th scope="col">Estado</th><th scope="col">Creado (UTC)</th></tr>
+        </thead>
+        <tbody>
+          {% for reporte in pagina.items %}
+            <tr>
+              <td data-etiqueta="#" class="tabla__id">{{ reporte.id }}</td>
+              <td data-etiqueta="Título" class="tabla__principal"><a href="{{ url_for('reportes.detalle', reporte_id=reporte.id) }}">{{ reporte.titulo }}</a></td>
+              <td data-etiqueta="Categoría">{{ categorias[reporte.categoria] }}</td>
+              <td data-etiqueta="Estado">{{ ui.estado(reporte.estado, estados) }}</td>
+              <td data-etiqueta="Creado (UTC)" class="tabla__fecha">{{ reporte.creado_en.strftime('%Y-%m-%d %H:%M') }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
   {% else %}
-    <p>No hay reportes.</p>
+    {{ sin_reportes('reportes.lista', filtros, url_for('reportes.nuevo'), 'Crear mi primer reporte') }}
   {% endif %}
 
   {{ paginacion(pagina, 'reportes.lista', filtros) }}
